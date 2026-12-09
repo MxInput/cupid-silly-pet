@@ -12,6 +12,7 @@ function love.load()
   -- Runs once when the game starts.
   setRandomSeed()
   pet = Pet.new()
+  pet:load()
 end
 
 function love.update(dt)
@@ -28,9 +29,9 @@ function love.update(dt)
   end
 
   if (mouse.x <= 100) then
-    camera.x = camera.x + 1
+    camera.x = camera.x + 2
   elseif (mouse.x >= 700) then
-    camera.x = camera.x - 1
+    camera.x = camera.x - 2
   end
 end
 

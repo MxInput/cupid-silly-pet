@@ -4,8 +4,10 @@ local Pet = {}
 Pet.__index = Pet
 
 local snail_idle = cupid.sprite("sprites/pet.png")
+local snail_jump = cupid.sprite("sprites/pet_jump.png")
 local snail_held = cupid.sprite("sprites/pet_held.png")
-local snail_walk = cupid.sprite("sprites/pet_walk_left.png")
+local snail_walk_left = cupid.sprite("sprites/pet_walk_left.png")
+local snail_walk_right = cupid.sprite("sprites/pet_walk_left.png")
 
 local POTTY_DEC = -0.0005
 local HEALTH_DEC = -0.0005
@@ -95,11 +97,14 @@ function Pet:draw()
     local frame = math.floor(time * snail_held.fps) % snail_held.frames + 1
     love.graphics.draw(snail_held.image, snail_held.quads[frame], self.x, self.y, scaleX, scaleY)
   elseif (current_action == actions.WALK_LEFT) then
-    local frame = math.floor(time * snail_walk.fps) % snail_walk.frames + 1
-    love.graphics.draw(snail_walk.image, snail_walk.quads[frame], self.x, self.y, scaleX, scaleY)
+    local frame = math.floor(time * snail_walk_left.fps) % snail_walk_left.frames + 1
+    love.graphics.draw(snail_walk_left.image, snail_walk_left.quads[frame], self.x, self.y, scaleX, scaleY)
   elseif (current_action == actions.WALK_RIGHT) then
-    local frame = math.floor(time * snail_walk.fps) % snail_walk.frames + 1
-    love.graphics.draw(snail_walk.image, snail_walk.quads[frame], self.x, self.y, scaleX, scaleY)
+    local frame = math.floor(time * snail_walk_right.fps) % snail_walk_right.frames + 1
+    love.graphics.draw(snail_walk_right.image, snail_walk_right.quads[frame], self.x, self.y, scaleX, scaleY)
+  elseif (current_action == actions.JUMP) then
+    local frame = math.floor(time * snail_jump.fps) % snail_jump.frames + 1
+    love.graphics.draw(snail_jump.image, snail_jump.quads[frame], self.x, self.y, scaleX, scaleY)
   else
     local frame = math.floor(time * snail_idle.fps) % snail_idle.frames + 1
     love.graphics.draw(snail_idle.image, snail_idle.quads[frame], self.x, self.y, scaleX, scaleY)
@@ -143,6 +148,19 @@ function Pet:heal(amt)
     self.health = 100
   elseif (self.health < 0) then
     self.health = 0
+  end
+end
+
+function Pet:load()
+  for i=1, #snail_walk_right.quads, 1 do
+    local quad_to_flip = snail_walk_right.quads[i]
+
+    local vpx, vpy, vpw, vph = quad_to_flip:getViewport()
+    local vpsx, vpsy = quad_to_flip:getTextureDimensions()
+    vpx = -vpx - vpw
+    vpsx = -vpsx
+
+    quad_to_flip:setViewport(vpx, vpy, vpw, vph, vpsx, vpsy)
   end
 end
 
