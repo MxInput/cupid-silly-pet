@@ -8,8 +8,17 @@ local HEALTH_DEC = -0.0005
 local HUNGER_DEC = -0.0005
 local PLAY_DEC = -0.0005
 
-local actions = {STAND = 0, WALK_LEFT = 1, WALK_RIGHT = 2}
+local actions = {STAND = 0, WALK_LEFT = 1, WALK_RIGHT = 2, JUMP = 3, SPIN = 4}
+local num_actions = 5
 local current_action = actions.STAND
+local done_action = true
+
+local MIN_WAIT = 5
+local WAIT_RANGE = 7
+
+local rand_time
+
+local speed = 4
 
 function Pet.new()
   return setmetatable({
@@ -22,12 +31,40 @@ function Pet.new()
   }, Pet)
 end
 
-local function chooseAction()
-  print(current_action)
+local function getRandomWaitTime()
+  local randomFloat = math.random()
+  return (randomFloat * WAIT_RANGE) + MIN_WAIT
+end
+
+local function chooseAction(dt)
+  if (done_action) then
+    rand_time = getRandomWaitTime()
+
+    local count = math.random(num_actions)
+
+    if (count == 1) then
+      current_action = actions.STAND
+    elseif (count == 2) then
+      current_action = actions.WALK_LEFT
+    elseif (count == 3) then
+      current_action = actions.WALK_RIGHT
+    elseif (count == 4) then
+      current_action = actions.JUMP
+    elseif (count == 5) then
+      current_action = actions.SPIN
+    end
+
+    done_action = false
+  else
+    rand_time = rand_time - dt
+
+    if (rand_time <= 0) then
+      done_action = true
+    end
+  end
 end
 
 function Pet:draw()
-  chooseAction()
   love.graphics.draw(img, self.x, self.y, scaleX, scaleY)
 end
 
@@ -71,7 +108,15 @@ function Pet:heal(amt)
   end
 end
 
-function Pet:update()
+function Pet:update(dt)
+  chooseAction(dt)
+
+  if (current_action == actions.WALK_LEFT) then
+    self.x = self.x - 1
+  elseif (current_action == actions.WALK_RIGHT) then
+    self.x = self.x + 1
+  end
+
   self:feed(HUNGER_DEC)
   self:play(PLAY_DEC)
   self:heal(HEALTH_DEC)
