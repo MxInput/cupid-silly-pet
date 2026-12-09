@@ -19,6 +19,14 @@ function love.update(dt)
   pet:update(dt)
   mouse.x, mouse.y = love.mouse.getPosition( )
 
+  --local img_h, img_w = pet.getImgSize()
+
+  if (pet:isHeld()) then
+    print(camera.x, camera.y)
+    pet.x = -camera.x + love.mouse.getX()
+    pet.y = -camera.y + love.mouse.getY()
+  end
+
   if (mouse.x <= 100) then
     camera.x = camera.x + 1
   elseif (mouse.x >= 700) then
@@ -34,10 +42,14 @@ function love.draw()
   love.graphics.print("Hunger: " .. tostring(pet.hunger), -camera.x + 10, 40)
   love.graphics.print("Health: " .. tostring(pet.health), -camera.x + 10, 70)
   love.graphics.print("Bladder: " .. tostring(pet.bath), -camera.x + 10, 100)
+
+  love.graphics.setBackgroundColor( 0.686, 0.871, 0.949, 1 )
 end
 
-function love.keypressed(key)
-  if key == "escape" then
-    love.event.quit()
+
+function love.mousepressed(mx, my, mbutton)
+  if mbutton == 1 then
+    pet:mouseConnected(mx, my)
   end
 end
+

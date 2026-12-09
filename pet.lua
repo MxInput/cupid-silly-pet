@@ -1,14 +1,18 @@
+local cupid = require("cupid")
+
 local Pet = {}
 Pet.__index = Pet
 
-local img = love.graphics.newImage("sprites/pet.png")
+local snail_idle = cupid.sprite("sprites/pet.png")
+local snail_held = cupid.sprite("sprites/pet_held.png")
+local snail_walk = cupid.sprite("sprites/pet_walk_left.png")
 
 local POTTY_DEC = -0.0005
 local HEALTH_DEC = -0.0005
 local HUNGER_DEC = -0.0005
 local PLAY_DEC = -0.0005
 
-local actions = {STAND = 0, WALK_LEFT = 1, WALK_RIGHT = 2, JUMP = 3, SPIN = 4}
+local actions = {STAND = 0, WALK_LEFT = 1, WALK_RIGHT = 2, JUMP = 3, SPIN = 4, HELD = 5}
 local num_actions = 5
 local current_action = actions.STAND
 local done_action = true
@@ -19,6 +23,8 @@ local WAIT_RANGE = 7
 local rand_time
 
 local speed = 4
+
+local time = 0
 
 function Pet.new()
   return setmetatable({
@@ -31,41 +37,73 @@ function Pet.new()
   }, Pet)
 end
 
+function Pet:isHeld()
+  return (current_action == actions.HELD)
+end
+
+function getFrameSize()
+  return snail_idle.quads[1]:getTextureDimensions()
+end
+
 local function getRandomWaitTime()
   local randomFloat = math.random()
   return (randomFloat * WAIT_RANGE) + MIN_WAIT
 end
 
-local function chooseAction(dt)
-  if (done_action) then
-    rand_time = getRandomWaitTime()
+local function chooseAction(pet, dt)
+  if (not pet:isHeld()) then
+    if (done_action) then
+      rand_time = getRandomWaitTime()
 
-    local count = math.random(num_actions)
+      local count = math.random(num_actions)
 
-    if (count == 1) then
-      current_action = actions.STAND
-    elseif (count == 2) then
-      current_action = actions.WALK_LEFT
-    elseif (count == 3) then
-      current_action = actions.WALK_RIGHT
-    elseif (count == 4) then
-      current_action = actions.JUMP
-    elseif (count == 5) then
-      current_action = actions.SPIN
-    end
+      if (count == 1) then
+        current_action = actions.STAND
+      elseif (count == 2) then
+        current_action = actions.WALK_LEFT
+      elseif (count == 3) then
+        current_action = actions.WALK_RIGHT
+      elseif (count == 4) then
+        current_action = actions.JUMP
+      elseif (count == 5) then
+        current_action = actions.SPIN
+      end
 
-    done_action = false
-  else
-    rand_time = rand_time - dt
+      done_action = false
+    else
+      rand_time = rand_time - dt
 
-    if (rand_time <= 0) then
-      done_action = true
+      if (rand_time <= 0) then
+        done_action = true
+      end
     end
   end
 end
 
+function Pet:mouseConnected(mx, my)
+  sw, sh = getFrameSize()
+  if (mx >= self.x and mx < self.x+sw and my >= self.y and my < self.y+sh) then
+    current_action = actions.HELD
+    done_action = true
+
+    return true
+  end
+end
+
 function Pet:draw()
-  love.graphics.draw(img, self.x, self.y, scaleX, scaleY)
+  if (current_action == actions.HELD) then
+    local frame = math.floor(time * snail_held.fps) % snail_held.frames + 1
+    love.graphics.draw(snail_held.image, snail_held.quads[frame], self.x, self.y, scaleX, scaleY)
+  elseif (current_action == actions.WALK_LEFT) then
+    local frame = math.floor(time * snail_walk.fps) % snail_walk.frames + 1
+    love.graphics.draw(snail_walk.image, snail_walk.quads[frame], self.x, self.y, scaleX, scaleY)
+  elseif (current_action == actions.WALK_RIGHT) then
+    local frame = math.floor(time * snail_walk.fps) % snail_walk.frames + 1
+    love.graphics.draw(snail_walk.image, snail_walk.quads[frame], self.x, self.y, scaleX, scaleY)
+  else
+    local frame = math.floor(time * snail_idle.fps) % snail_idle.frames + 1
+    love.graphics.draw(snail_idle.image, snail_idle.quads[frame], self.x, self.y, scaleX, scaleY)
+  end
 end
 
 function Pet:feed(amt)
@@ -109,7 +147,9 @@ function Pet:heal(amt)
 end
 
 function Pet:update(dt)
-  chooseAction(dt)
+  time = time + dt
+
+  chooseAction(self, dt)
 
   if (current_action == actions.WALK_LEFT) then
     self.x = self.x - 1
