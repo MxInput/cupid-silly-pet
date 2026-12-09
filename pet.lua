@@ -43,7 +43,11 @@ function Pet:isHeld()
   return (current_action == actions.HELD)
 end
 
-function getFrameSize()
+function Pet:getFrameSize()
+  if (self:isHeld()) then
+    return snail_held.quads[1]:getTextureDimensions()
+  end
+
   return snail_idle.quads[1]:getTextureDimensions()
 end
 
@@ -83,13 +87,16 @@ local function chooseAction(pet, dt)
 end
 
 function Pet:mouseConnected(mx, my)
-  sw, sh = getFrameSize()
+  sw, sh = self:getFrameSize()
   if (mx >= self.x and mx < self.x+sw and my >= self.y and my < self.y+sh) then
     current_action = actions.HELD
-    done_action = true
-
-    return true
+    done_action = false
+    rand_time = getRandomWaitTime()
   end
+end
+
+function Pet:mouseReleased(mx, my)
+  current_action = actions.STAND
 end
 
 function Pet:draw()

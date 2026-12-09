@@ -4,6 +4,9 @@ local pet
 local camera = {x = 0, y = 0}
 local mouse = {x = 0, y = 0}
 
+local GRAVITY = 10
+local ground = 200
+
 local function setRandomSeed()
   math.randomseed(os.time())
 end
@@ -20,12 +23,21 @@ function love.update(dt)
   pet:update(dt)
   mouse.x, mouse.y = love.mouse.getPosition( )
 
-  --local img_h, img_w = pet.getImgSize()
+  local img_h, img_w = pet:getFrameSize()
 
   if (pet:isHeld()) then
-    print(camera.x, camera.y)
-    pet.x = -camera.x + love.mouse.getX()
-    pet.y = -camera.y + love.mouse.getY()
+    pet.x = -camera.x + love.mouse.getX() - img_w/2
+    pet.y = -camera.y + love.mouse.getY() - img_h/12
+
+    if (pet.y > ground) then
+      pet.y = ground
+    end
+  elseif (pet.y < ground) then
+    pet.y = pet.y + GRAVITY
+
+    if (pet.y > ground) then
+      pet.y = ground
+    end
   end
 
   if (mouse.x <= 100) then
@@ -47,6 +59,11 @@ function love.draw()
   love.graphics.setBackgroundColor( 0.686, 0.871, 0.949, 1 )
 end
 
+function love.mousereleased(x, y, button, istouch, presses)
+  if button == 1 then
+    pet:mouseReleased()
+  end
+end
 
 function love.mousepressed(mx, my, mbutton)
   if mbutton == 1 then
