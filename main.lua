@@ -1,3 +1,5 @@
+local Toilet = require("toilet")
+
 local Pet = require("pet")
 local pet
 
@@ -5,7 +7,7 @@ local camera = {x = 0, y = 0}
 local mouse = {x = 0, y = 0}
 
 local GRAVITY = 10
-local ground = 200
+local ground = 300
 
 local function setRandomSeed()
   math.randomseed(os.time())
@@ -19,6 +21,7 @@ function love.load()
 end
 
 function love.update(dt)
+  print(camera.x)
   -- Runs every frame. dt is the time since the last frame, in seconds.
   pet:update(dt)
   mouse.x, mouse.y = love.mouse.getPosition( )
@@ -50,6 +53,8 @@ end
 function love.draw()
   -- Runs every frame after update. Draw everything here.
   love.graphics.translate(camera.x, camera.y)
+
+  drawToilet(0,-40)
   pet:draw()
   love.graphics.print("Mood: " .. tostring(pet.mood), -camera.x + 10, 10)
   love.graphics.print("Hunger: " .. tostring(pet.hunger), -camera.x + 10, 40)
@@ -67,7 +72,8 @@ end
 
 function love.mousepressed(mx, my, mbutton)
   if mbutton == 1 then
-    pet:mouseConnected(mx, my)
+    pet:mouseConnected(mx, my, camera.x, camera.y)
+    clicked_toilet(mx, my, camera.x, camera.y)
   end
 end
 

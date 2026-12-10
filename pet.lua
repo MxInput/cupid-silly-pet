@@ -7,7 +7,7 @@ local snail_idle = cupid.sprite("sprites/pet.png")
 local snail_jump = cupid.sprite("sprites/pet_jump.png")
 local snail_held = cupid.sprite("sprites/pet_held.png")
 local snail_walk_left = cupid.sprite("sprites/pet_walk_left.png")
-local snail_walk_right = cupid.sprite("sprites/pet_walk_left.png")
+local snail_walk_right = cupid.sprite("sprites/pet_walk_right.png")
 
 local POTTY_DEC = -0.0005
 local HEALTH_DEC = -0.0005
@@ -31,7 +31,7 @@ local time = 0
 function Pet.new()
   return setmetatable({
       x = 60,
-      y = 200,
+      y = 300,
       mood = 100,
       hunger = 100,
       health = 100,
@@ -86,9 +86,9 @@ local function chooseAction(pet, dt)
   end
 end
 
-function Pet:mouseConnected(mx, my)
+function Pet:mouseConnected(mx, my, cam_x, cam_y)
   sw, sh = self:getFrameSize()
-  if (mx >= self.x and mx < self.x+sw and my >= self.y and my < self.y+sh) then
+  if (mx >= self.x+cam_x and mx < self.x+sw+cam_x and my >= self.y+cam_y and my < self.y+sh+cam_y) then
     current_action = actions.HELD
     done_action = false
     rand_time = getRandomWaitTime()
