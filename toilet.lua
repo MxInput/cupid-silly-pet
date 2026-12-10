@@ -10,7 +10,7 @@ local current_status = status.CLOSED
 local pos_x, pos_y
 
 function getFrameSize()
-  return toilet_frames.quads[1]:getTextureDimensions()
+  return toilet_frames.width, toilet_frames.height
 end
 
 function drawToilet(x, y)

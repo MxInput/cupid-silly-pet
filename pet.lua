@@ -45,10 +45,10 @@ end
 
 function Pet:getFrameSize()
   if (self:isHeld()) then
-    return snail_held.quads[1]:getTextureDimensions()
+    return snail_held.width, snail_held.height
   end
 
-  return snail_idle.quads[1]:getTextureDimensions()
+  return snail_idle.width, snail_idle.height
 end
 
 local function getRandomWaitTime()
@@ -87,7 +87,7 @@ local function chooseAction(pet, dt)
 end
 
 function Pet:mouseConnected(mx, my, cam_x, cam_y)
-  sw, sh = self:getFrameSize()
+  local sw, sh = self:getFrameSize()
   if (mx >= self.x+cam_x and mx < self.x+sw+cam_x and my >= self.y+cam_y and my < self.y+sh+cam_y) then
     current_action = actions.HELD
     done_action = false

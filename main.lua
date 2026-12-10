@@ -30,7 +30,7 @@ function love.update(dt)
 
   if (pet:isHeld()) then
     pet.x = -camera.x + love.mouse.getX() - img_w/2
-    pet.y = -camera.y + love.mouse.getY() - img_h/12
+    pet.y = -camera.y + love.mouse.getY() - img_h/2
 
     if (pet.y > ground) then
       pet.y = ground
