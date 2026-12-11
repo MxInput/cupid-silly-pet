@@ -14,7 +14,7 @@ local HEALTH_DEC = -0.0005
 local HUNGER_DEC = -0.0005
 local PLAY_DEC = -0.0005
 
-local actions = {STAND = 0, WALK_LEFT = 1, WALK_RIGHT = 2, JUMP = 3, SPIN = 4, HELD = 5}
+local actions = {STAND = 0, WALK_LEFT = 1, WALK_RIGHT = 2, JUMP = 3, SPIN = 4, HELD = 5, FALLING = 6, ON_TOILET = 7}
 local num_actions = 5
 local current_action = actions.STAND
 local done_action = true
@@ -39,8 +39,24 @@ function Pet.new()
   }, Pet)
 end
 
+function Pet:placeOnToilet()
+  current_action = actions.ON_TOILET
+end
+
+function Pet:ground()
+  current_action = actions.STAND
+end
+
 function Pet:isHeld()
   return (current_action == actions.HELD)
+end
+
+function Pet:isFalling()
+  return (current_action == actions.FALLING)
+end
+
+function Pet:onObject()
+  return (current_action == actions.ON_TOILET)
 end
 
 function Pet:getFrameSize()
@@ -57,7 +73,7 @@ local function getRandomWaitTime()
 end
 
 local function chooseAction(pet, dt)
-  if (not pet:isHeld()) then
+  if (not pet:isHeld() and not pet:isFalling() and not pet:onObject()) then
     if (done_action) then
       rand_time = getRandomWaitTime()
 
@@ -96,7 +112,7 @@ function Pet:mouseConnected(mx, my, cam_x, cam_y)
 end
 
 function Pet:mouseReleased(mx, my)
-  current_action = actions.STAND
+  current_action = actions.FALLING
 end
 
 function Pet:draw()

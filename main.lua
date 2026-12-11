@@ -21,8 +21,9 @@ function love.load()
 end
 
 function love.update(dt)
-  print(camera.x)
   -- Runs every frame. dt is the time since the last frame, in seconds.
+  checkToiletPlacement(pet, camera.x, camera.y)
+
   pet:update(dt)
   mouse.x, mouse.y = love.mouse.getPosition( )
 
@@ -35,18 +36,19 @@ function love.update(dt)
     if (pet.y > ground) then
       pet.y = ground
     end
-  elseif (pet.y < ground) then
+  elseif (pet.y < ground and not pet:onObject()) then
     pet.y = pet.y + GRAVITY
 
     if (pet.y > ground) then
+      pet:ground()
       pet.y = ground
     end
   end
 
   if (mouse.x <= 100) then
-    camera.x = camera.x + 2
+    camera.x = camera.x + 4
   elseif (mouse.x >= 700) then
-    camera.x = camera.x - 2
+    camera.x = camera.x - 4
   end
 end
 
@@ -67,6 +69,9 @@ end
 function love.mousereleased(x, y, button, istouch, presses)
   if button == 1 then
     pet:mouseReleased()
+    if (pet.y >= ground) then
+      pet:ground()
+    end
   end
 end
 

@@ -9,8 +9,25 @@ local current_status = status.CLOSED
 
 local pos_x, pos_y
 
+local base_y = toilet_frames.height/2
+
 function getFrameSize()
   return toilet_frames.width, toilet_frames.height
+end
+
+function checkToiletPlacement(pet, cam_x, cam_y)
+  local sw, sh = getFrameSize()
+
+  if (pet:isFalling() and pet.x >= pos_x-cam_x and pet.x < pos_x+sw+cam_x and pet.y >= pos_y-cam_y and pet.y < pos_y+sh+cam_y) then
+    print(pet.x, pos_x-cam_x)
+    pet:placeOnToilet()
+    pet.y = pos_y+sh/4
+    if (current_status == status.CLOSED) then
+      current_status = status.OPEN
+    else
+      current_status = status.CLOSED
+    end
+  end
 end
 
 function drawToilet(x, y)
